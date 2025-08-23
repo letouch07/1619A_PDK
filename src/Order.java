@@ -20,6 +20,7 @@ public class Order {
     public double getTotalPrice() {
         return items.stream().mapToDouble(OrderItem::getSubtotal).sum();
     }
+
     public void addItem(Book book, int qty) {
         items.add(new OrderItem(book, qty));
         book.reduceStock(qty);
@@ -27,7 +28,8 @@ public class Order {
 
     @Override
     public String toString() {
+        String currency = items.isEmpty() ? "" : items.get(0).getBook().getCurrency();
         return "Order#" + orderId + " | " + customerName + " | " + timestamp +
-                "\n Items: " + items + "\n Total: $" + getTotalPrice();
+               "\n Items: " + items + "\n Total: " + getTotalPrice() + " " + currency;
     }
 }

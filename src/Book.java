@@ -5,13 +5,15 @@ public class Book {
     private String author;
     private double price;
     private int stock;
+    private String currency; // mệnh giá
 
-    public Book(String title, String author, double price, int stock) {
+    public Book(String title, String author, double price, int stock, String currency) {
         this.bookId = idCounter++;
         this.title = title;
         this.author = author;
         this.price = price;
         this.stock = stock;
+        this.currency = currency;
     }
 
     public int getBookId() { return bookId; }
@@ -19,6 +21,7 @@ public class Book {
     public String getAuthor() { return author; }
     public double getPrice() { return price; }
     public int getStock() { return stock; }
+    public String getCurrency() { return currency; }
 
     public void reduceStock(int quantity) {
         if (quantity <= stock) stock -= quantity;
@@ -26,6 +29,7 @@ public class Book {
 
     @Override
     public String toString() {
-        return bookId + " | " + title + " | " + author + " | $" + price + " | Stock: " + stock;
+        return bookId + " | " + title + " | " + author + " | " 
+               + price + " " + currency + " | Stock: " + stock;
     }
 }

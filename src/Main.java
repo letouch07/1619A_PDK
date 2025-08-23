@@ -38,7 +38,9 @@ public class Main {
                     System.out.print("Stock: ");
                     int stock = sc.nextInt();
                     sc.nextLine();
-                    Book b = new Book(title, author, price, stock);
+                    System.out.print("Currency (e.g., VND, USD): ");
+                    String currency = sc.nextLine();
+                    Book b = new Book(title, author, price, stock, currency);
                     catalog.add(b);
                     actions.push("Added book " + b.getTitle());
                     System.out.println("✅ Book added: " + b);
@@ -116,7 +118,7 @@ public class Main {
 
                 case 8: // Statistics
                     double revenue = processedOrders.stream().mapToDouble(Order::getTotalPrice).sum();
-                    System.out.println("Total revenue: $" + revenue);
+                    System.out.println("Total revenue: " + revenue);
                     break;
 
                 case 9:

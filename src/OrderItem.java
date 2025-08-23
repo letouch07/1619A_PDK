@@ -11,8 +11,13 @@ public class OrderItem {
         return book.getPrice() * quantity;
     }
 
+    public Book getBook() {
+        return book;
+    }
+
     @Override
     public String toString() {
-        return book.getTitle() + " x" + quantity + " ($" + getSubtotal() + ")";
+        return book.getTitle() + " x" + quantity + 
+               " (" + getSubtotal() + " " + book.getCurrency() + ")";
     }
 }
