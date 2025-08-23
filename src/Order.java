@@ -1,43 +1,33 @@
-import java.util.Arrays;
+import java.time.LocalDateTime;
+import java.util.*;
 
 public class Order {
+    private static int idCounter = 1;
     private int orderId;
     private String customerName;
-    private String[] books;
+    private LocalDateTime timestamp;
+    private List<OrderItem> items;
 
-    public Order(int orderId, String customerName, String[] books) {
-        this.orderId = orderId;
+    public Order(String customerName) {
+        this.orderId = idCounter++;
         this.customerName = customerName;
-        this.books = books;
+        this.timestamp = LocalDateTime.now();
+        this.items = new ArrayList<>();
     }
 
-    public int getOrderId() {
-        return orderId;
+    public int getOrderId() { return orderId; }
+    public String getCustomerName() { return customerName; }
+    public double getTotalPrice() {
+        return items.stream().mapToDouble(OrderItem::getSubtotal).sum();
     }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public String[] getBooks() {
-        return books;
-    }
-
-    public void sortBooks() {
-        // Example: use Insertion Sort to sort books alphabetically
-        for (int i = 1; i < books.length; i++) {
-            String key = books[i];
-            int j = i - 1;
-            while (j >= 0 && books[j].compareTo(key) > 0) {
-                books[j + 1] = books[j];
-                j--;
-            }
-            books[j + 1] = key;
-        }
+    public void addItem(Book book, int qty) {
+        items.add(new OrderItem(book, qty));
+        book.reduceStock(qty);
     }
 
     @Override
     public String toString() {
-        return "Order#" + orderId + " - " + customerName + " " + Arrays.toString(books);
+        return "Order#" + orderId + " | " + customerName + " | " + timestamp +
+                "\n Items: " + items + "\n Total: $" + getTotalPrice();
     }
 }

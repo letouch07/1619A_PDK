@@ -4,183 +4,126 @@ public class Main {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
+        List<Book> catalog = new ArrayList<>();
         Queue<Order> orderQueue = new Queue<>(50);
         Stack<String> actions = new Stack<>(100);
-        List<Order> ordersList = new ArrayList<>();
+        Stack<String> redo = new Stack<>(100);
+        List<Order> processedOrders = new ArrayList<>();
 
         boolean running = true;
 
         while (running) {
-            System.out.println("\n=== Online Bookstore Menu ===");
-            System.out.println("1. Place Order");
-            System.out.println("2. View Orders");
-            System.out.println("3. Process Orders");
-            System.out.println("4. Undo Last Action");
-            System.out.println("5. Search Order by ID");
-            System.out.println("6. Sort Data");
-            System.out.println("7. Exit");
-            System.out.print("Choose an option: ");
+            System.out.println("\n=== Online Bookstore ===");
+            System.out.println("1. Add Book to Catalog");
+            System.out.println("2. View Catalog");
+            System.out.println("3. Place Order");
+            System.out.println("4. View Orders in Queue");
+            System.out.println("5. Process Orders");
+            System.out.println("6. Undo / Redo");
+            System.out.println("7. Search & Sort");
+            System.out.println("8. Statistics");
+            System.out.println("9. Exit");
+            System.out.print("Choose: ");
             int choice = sc.nextInt();
             sc.nextLine();
 
             switch (choice) {
-                case 1: // Place Order
-                    System.out.print("\nEnter Order ID: ");
-                    int orderId = sc.nextInt();
+                case 1: // Add Book
+                    System.out.print("Title: ");
+                    String title = sc.nextLine();
+                    System.out.print("Author: ");
+                    String author = sc.nextLine();
+                    System.out.print("Price: ");
+                    double price = sc.nextDouble();
+                    System.out.print("Stock: ");
+                    int stock = sc.nextInt();
                     sc.nextLine();
-
-                    System.out.print("Enter Customer Name: ");
-                    String customerName = sc.nextLine();
-
-                    System.out.print("How many books in this order? ");
-                    int bookCount = sc.nextInt();
-                    sc.nextLine();
-
-                    String[] books = new String[bookCount];
-                    for (int j = 0; j < bookCount; j++) {
-                        System.out.print("Enter Book " + (j + 1) + ": ");
-                        books[j] = sc.nextLine();
-                        actions.push(customerName + " added '" + books[j] + "'");
-                    }
-
-                    Order newOrder = new Order(orderId, customerName, books);
-                    orderQueue.enqueue(newOrder);
-                    ordersList.add(newOrder);
-
-                    System.out.println("✅ Order placed successfully!");
+                    Book b = new Book(title, author, price, stock);
+                    catalog.add(b);
+                    actions.push("Added book " + b.getTitle());
+                    System.out.println("✅ Book added: " + b);
                     break;
 
-                case 2: // View Orders
-                    if (ordersList.isEmpty()) {
-                        System.out.println("⚠ No orders available.");
-                    } else {
-                        System.out.println("\n=== Current Orders ===");
-                        for (Order o : ordersList) {
-                            System.out.println(o);
-                        }
-                    }
+                case 2: // View catalog
+                    if (catalog.isEmpty()) System.out.println("⚠ No books.");
+                    else catalog.forEach(System.out::println);
                     break;
 
-                case 3: // Process Orders
-                    if (orderQueue.isEmpty()) {
-                        System.out.println("⚠ No orders to process.");
-                    } else {
-                        System.out.println("\n--- Process Menu ---");
-                        System.out.println("1. Process one order");
-                        System.out.println("2. Process all orders");
-                        int processChoice = sc.nextInt();
-                        sc.nextLine();
+                case 3: // Place order
+                    if (catalog.isEmpty()) { System.out.println("⚠ No books to order."); break; }
+                    System.out.print("Customer Name: ");
+                    String cname = sc.nextLine();
+                    Order order = new Order(cname);
 
-                        if (processChoice == 1) {
-                            Order current = orderQueue.dequeue();
-                            current.sortBooks();
-                            System.out.println("Processed: " + current);
-                            ordersList.remove(current);
-                        } else if (processChoice == 2) {
-                            while (!orderQueue.isEmpty()) {
-                                Order current = orderQueue.dequeue();
-                                current.sortBooks();
-                                System.out.println("Processed: " + current);
-                                ordersList.remove(current);
+                    while (true) {
+                        System.out.print("Enter Book ID (0 to finish): ");
+                        int bid = sc.nextInt();
+                        if (bid == 0) break;
+                        Optional<Book> found = catalog.stream().filter(x -> x.getBookId() == bid).findFirst();
+                        if (found.isPresent()) {
+                            System.out.print("Quantity: ");
+                            int qty = sc.nextInt();
+                            if (qty <= found.get().getStock()) {
+                                order.addItem(found.get(), qty);
+                                actions.push(cname + " ordered " + found.get().getTitle() + " x" + qty);
+                            } else {
+                                System.out.println("⚠ Not enough stock!");
                             }
                         } else {
-                            System.out.println("Invalid choice.");
+                            System.out.println("⚠ Book not found.");
                         }
                     }
-                    break;
-
-                case 4: // Undo one action
-                    if (actions.isEmpty()) {
-                        System.out.println("⚠ No actions to undo.");
-                    } else {
-                        System.out.println("Undo: " + actions.pop());
-                    }
-                    break;
-
-                case 5: // Search Order by ID
-                    if (ordersList.isEmpty()) {
-                        System.out.println("⚠ No orders available for searching.");
-                    } else {
-                        int[] orderIds = new int[ordersList.size()];
-                        for (int i = 0; i < ordersList.size(); i++) {
-                            orderIds[i] = ordersList.get(i).getOrderId();
-                        }
-                        Arrays.sort(orderIds);
-
-                        System.out.print("Enter Order ID to search: ");
-                        int searchId = sc.nextInt();
-
-                        int foundLinear = LinearSearch.search(orderIds, searchId);
-                        if (foundLinear != -1) {
-                            System.out.println("Linear Search: Order ID " + searchId + " found.");
-                        } else {
-                            System.out.println("Linear Search: Order ID " + searchId + " not found.");
-                        }
-
-                        int foundBinary = BinarySearch.search(orderIds, searchId);
-                        if (foundBinary != -1) {
-                            System.out.println("Binary Search: Order ID " + searchId + " found.");
-                        } else {
-                            System.out.println("Binary Search: Order ID " + searchId + " not found.");
-                        }
-                    }
-                    break;
-
-                case 6: // Sort Data
-                    System.out.println("\n--- Sorting Menu ---");
-                    System.out.println("1. Sort Book IDs (Insertion Sort & Quick Sort)");
-                    System.out.println("2. Sort Customer Names (Alphabetical)");
-                    System.out.println("3. Sort Orders by ID (Ascending)");
-                    int sortChoice = sc.nextInt();
                     sc.nextLine();
+                    orderQueue.enqueue(order);
+                    System.out.println("✅ Order placed: " + order.getOrderId());
+                    break;
 
-                    if (sortChoice == 1) {
-                        int[] bookIds = {501, 105, 320, 210, 410};
-                        System.out.println("Unsorted Book IDs: " + Arrays.toString(bookIds));
-                        InsertionSort.sort(bookIds);
-                        System.out.println("After Insertion Sort: " + Arrays.toString(bookIds));
-                        int[] bookIds2 = {501, 105, 320, 210, 410};
-                        QuickSort.sort(bookIds2, 0, bookIds2.length - 1);
-                        System.out.println("After Quick Sort: " + Arrays.toString(bookIds2));
+                case 4: // View orders
+                    if (orderQueue.isEmpty()) System.out.println("⚠ Queue empty.");
+                    else orderQueue.display();
+                    break;
 
-                    } else if (sortChoice == 2) {
-                        if (ordersList.isEmpty()) {
-                            System.out.println("⚠ No customers to sort.");
-                        } else {
-                            String[] customers = new String[ordersList.size()];
-                            for (int i = 0; i < ordersList.size(); i++) {
-                                customers[i] = ordersList.get(i).getCustomerName();
-                            }
-                            Arrays.sort(customers);
-                            System.out.println("Sorted Customer Names: " + Arrays.toString(customers));
-                        }
-
-                    } else if (sortChoice == 3) {
-                        if (ordersList.isEmpty()) {
-                            System.out.println("⚠ No orders to sort.");
-                        } else {
-                            ordersList.sort(Comparator.comparingInt(Order::getOrderId));
-                            System.out.println("Orders sorted by ID:");
-                            for (Order o : ordersList) {
-                                System.out.println(o);
-                            }
-                        }
-
-                    } else {
-                        System.out.println("Invalid choice.");
+                case 5: // Process
+                    if (orderQueue.isEmpty()) System.out.println("⚠ No orders.");
+                    else {
+                        Order current = orderQueue.dequeue();
+                        System.out.println("Processed: " + current);
+                        FileManager.saveOrder(current.toString());
+                        processedOrders.add(current);
                     }
                     break;
 
-                case 7: // Exit
+                case 6: // Undo / Redo
+                    if (!actions.isEmpty()) {
+                        String undone = actions.pop();
+                        redo.push(undone);
+                        System.out.println("Undo: " + undone);
+                    } else if (!redo.isEmpty()) {
+                        String redone = redo.pop();
+                        actions.push(redone);
+                        System.out.println("Redo: " + redone);
+                    } else {
+                        System.out.println("⚠ Nothing to undo/redo.");
+                    }
+                    break;
+
+                case 7: // Search & Sort demo
+                    if (catalog.isEmpty()) { System.out.println("⚠ Catalog empty."); break; }
+                    catalog.sort(Comparator.comparing(Book::getTitle));
+                    System.out.println("Sorted by Title:");
+                    catalog.forEach(System.out::println);
+                    break;
+
+                case 8: // Statistics
+                    double revenue = processedOrders.stream().mapToDouble(Order::getTotalPrice).sum();
+                    System.out.println("Total revenue: $" + revenue);
+                    break;
+
+                case 9:
                     running = false;
-                    System.out.println("👋 Exiting system. Goodbye!");
                     break;
-
-                default:
-                    System.out.println("Invalid choice. Please try again.");
             }
         }
-
         sc.close();
     }
 }
